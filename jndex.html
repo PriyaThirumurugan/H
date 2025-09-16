@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lost & Found Management System • Quaid-E-Millath College</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Pacifico&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', Arial, sans-serif;
+      margin: 0; padding: 0;
+      background: linear-gradient(135deg,#e0e7ff 0%,#f7fafc 100%);
+      color: #222;
+    }
+    header {
+      text-align: center;
+      padding: 32px 16px 16px 16px;
+      background: linear-gradient(90deg,#2d89ef 60%,#10b981 100%);
+      color: white;
+      border-bottom-left-radius: 40px;
+      border-bottom-right-radius: 40px;
+      box-shadow: 0 4px 16px rgba(44,62,80,0.12);
+    }
+    .big-title {
+      font-family: 'Pacifico', cursive;
+      font-size: 2.5em;
+      margin: 0;
+      letter-spacing: 2px;
+      text-shadow: 2px 2px 8px #0002;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .big-title span {
+      font-size: 1.2em;
+      font-family: 'Inter', Arial, sans-serif;
+      font-weight: 700;
+      margin-top: 8px;
+      letter-spacing: 1px;
+    }
+    header p { margin: 8px 0 0; font-size: 18px; font-weight: 500; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px;
+      background: #fff;
+      box-shadow: 0 2px 4px rgba(0,0,0,.07);
+      border-radius: 16px;
+      margin: 16px auto 0 auto;
+      max-width: 700px;
+    }
+    .controls input, .controls select, .controls button {
+      padding: 10px;
+      font-size: 15px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-family: inherit;
+    }
+    .btn { cursor: pointer; border: none; transition: 0.2s; }
+    .btn.primary { background: linear-gradient(90deg,#2d89ef,#10b981); color: white; font-weight: 700; }
+    .btn.login { background: #ff9800; color: white; font-weight: 700; }
+    .btn.claimed { background: #10b981; color: white; font-weight: 700; }
+    .btn.founded, .btn.notfound {
+      background: #e0e7ff;
+      color: #2d89ef;
+      font-weight: 700;
+      border: 2px solid #2d89ef;
+      margin: 8px 4px 0 4px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(280px,1fr));
+      gap: 20px;
+      padding: 24px;
+      max-width: 1200px;
+      margin: auto;
+    }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.08);
+      position: relative;
+      transition: box-shadow 0.2s;
+    }
+    .card img { width: 100%; border-radius: 10px; margin-bottom: 8px; }
+    .report-info { font-size: 15px; margin-top: 8px; }
+    .id-tag {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 10px;
+      background: #e0e7ff;
+      font-size: 13px;
+      border-radius: 8px;
+      font-weight: 700;
+      color: #2d89ef;
+      box-shadow: 0 1px 4px #0001;
+    }
+    .status-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      background: linear-gradient(90deg,#ff6b6b,#ff8a8a);
+      color: white;
+    }
+    .status-badge.found { background: linear-gradient(90deg,#10b981,#34d399); }
+    .status-badge.claimed { background: linear-gradient(90deg,#6366f1,#60a5fa); }
+    .actions { margin-top: 10px; display: flex; gap: 8px; }
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5);
+      justify-content: center; align-items: center;
+      z-index: 1000;
+    }
+    .modal.show { display: flex; }
+    .modal-content {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      width: 95%; max-width: 350px;
+      box-shadow: 0 4px 24px #0002;
+      font-family: 'Inter', Arial, sans-serif;
+    }
+    .modal-content h2 { margin-top: 0; font-family: 'Pacifico', cursive; }
+    .modal-content input, .modal-content select { width: 100%; margin: 8px 0; padding: 10px; }
+    .modal-content button { width: 100%; margin-top: 10px; padding: 12px; }
+    .toast {
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translateX(-50%);
+      background: #222; color: #fff;
+      padding: 12px 20px; border-radius: 8px;
+      opacity: 0; transition: opacity .3s;
+      font-size: 16px;
+      font-family: 'Inter', Arial, sans-serif;
+      box-shadow: 0 2px 8px #0003;
+      z-index: 2000;
+    }
+    .toast.show { opacity: 1; }
+    .footer-btns {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin: 24px 0 16px 0;
+    }
+    @media (max-width:600px){
+      .big-title { font-size: 1.5em; }
+      .controls { flex-direction: column; }
+      .grid { grid-template-columns: 1fr; padding: 8px; }
+      .modal-content { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="big-title">
+      <span>📦 Lost & Found Management System</span>
+      Quaid-E-Millath College 🏫
+    </div>
+    <p>Helping classmates stay connected ❤️</p>
+  </header>
+
+  <div class="controls">
+    <input id="search" placeholder="🔍 Search item, desc, location, reporter">
+    <select id="typeFilter">
+      <option value="all">All</option>
+      <option value="lost">Lost ❌</option>
+      <option value="found">Found ✅</option>
+      <option value="claimed">Claimed 🏅</option>
+    </select>
+    <select id="sortFilter">
+      <option value="newest">Newest</option>
+      <option value="oldest">Oldest</option>
+    </select>
+    <button class="btn primary" onclick="openReportModal()">➕ Report</button>
+    <button class="btn login" onclick="openAuthModal()">🔐 Login</button>
+  </div>
+
+  <div class="grid" id="reportGrid"></div>
+
+  <div class="footer-btns">
+    <button class="btn founded" onclick="showToast('🎉 Item has been founded!')">🎉 Founded</button>
+    <button class="btn notfound" onclick="showToast('😢 Item not found yet!')">😢 Not Found</button>
+  </div>
+
+  <!-- Report Modal -->
+  <div class="modal" id="reportModal">
+    <div class="modal-content">
+      <h2>➕ New Report</h2>
+      <select id="reportType">
+        <option value="lost">Lost ❌</option>
+        <option value="found">Found ✅</option>
+      </select>
+      <input id="itemName" placeholder="Item name">
+      <input id="location" placeholder="Location">
+      <input id="desc" placeholder="Description">
+      <input id="phone" placeholder="Phone number">
+      <input id="imageInput" type="file" accept="image/*">
+      <button class="btn primary" onclick="submitReport()">📤 Submit</button>
+      <button class="btn" onclick="closeReportModal()">❌ Cancel</button>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div class="modal" id="authModal">
+    <div class="modal-content">
+      <h2>🔐 Login / Register</h2>
+      <input id="authName" placeholder="Name">
+      <input id="authPhone" placeholder="Phone Number">
+      <input id="authPass" type="password" placeholder="Password">
+      <button class="btn primary" onclick="registerUser()">🆕 Register</button>
+      <button class="btn login" onclick="loginUser()">🔑 Login</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  let currentUser = null;
+  const USERS_KEY = "lf_users";
+  const REPORTS_KEY = "lf_reports";
+
+  function showToast(msg){
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(()=>t.classList.remove("show"),2500);
+  }
+
+  function openAuthModal(){ document.getElementById("authModal").classList.add("show"); }
+  function closeAuthModal(){ document.getElementById("authModal").classList.remove("show"); }
+
+  function registerUser(){
+    const name = document.getElementById("authName").value.trim();
+    const phone = document.getElementById("authPhone").value.trim();
+    const pass = document.getElementById("authPass").value.trim();
+    if(!name||!phone||!pass) return alert("Fill all fields");
+    let users = JSON.parse(localStorage.getItem(USERS_KEY)||"[]");
+    if(users.find(u=>u.name===name)) return alert("Name already exists!");
+    users.push({name,phone,pass});
+    localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    alert("✅ Registered. Now login.");
+  }
+
+  function loginUser(){
+    const name = document.getElementById("authName").value.trim();
+    const pass = document.getElementById("authPass").value.trim();
+    let users = JSON.parse(localStorage.getItem(USERS_KEY)||"[]");
+    const user = users.find(u=>u.name===name && u.pass===pass);
+    if(!user) return alert("❌ Invalid login");
+    currentUser = user;
+    closeAuthModal();
+    showToast("Welcome, "+name+" 👋");
+  }
+
+  function openReportModal(){
+    if(!currentUser) return showToast("🔐 Please login first!");
+    document.getElementById("reportModal").classList.add("show");
+  }
+  function closeReportModal(){ document.getElementById("reportModal").classList.remove("show"); }
+
+  function submitReport(){
+    const type = document.getElementById("reportType").value;
+    const item = document.getElementById("itemName").value;
+    const loc = document.getElementById("location").value;
+    const desc = document.getElementById("desc").value;
+    const phone = document.getElementById("phone").value;
+    const imgFile = document.getElementById("imageInput").files[0];
+    if(!item||!loc||!desc||!phone) return alert("Fill all fields");
+    const id = "LF-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+crypto.randomUUID().slice(0,8);
+
+    if(imgFile){
+      const reader = new FileReader();
+      reader.onload = function(){
+        saveReport(type,item,loc,desc,phone,id,reader.result);
+      }
+      reader.readAsDataURL(imgFile);
+    } else {
+      saveReport(type,item,loc,desc,phone,id,null);
+    }
+  }
+
+  function saveReport(type,item,loc,desc,phone,id,img){
+    let reports = JSON.parse(localStorage.getItem(REPORTS_KEY)||"[]");
+    reports.push({
+      type,item,loc,desc,phone,id,img,
+      reporter: currentUser.name,
+      rphone: currentUser.phone,
+      status: type // lost/found/claimed
+    });
+    localStorage.setItem(REPORTS_KEY, JSON.stringify(reports));
+    closeReportModal();
+    renderReports();
+    alert("✅ Report submitted!\n🆔 "+id+"\nKeep it safe.");
+    checkForMatch(type,item,loc,desc,phone);
+  }
+
+  // Matching logic: If a lost item matches a found item, send message
+  function checkForMatch(type,item,loc,desc,phone){
+    let reports = JSON.parse(localStorage.getItem(REPORTS_KEY)||"[]");
+    if(type==="lost"){
+      let found = reports.find(r=>r.type==="found" && r.item.toLowerCase()===item.toLowerCase() && r.loc.toLowerCase()===loc.toLowerCase());
+      if(found){
+        showToast(`From Quaid-E-Millath College: Your ${item} has been found at ${loc}. Collect your ${item} at Computer Science Dept with verified ID. 📱 WhatsApp/message sent!`);
+      }
+    }
+    if(type==="found"){
+      let lost = reports.find(r=>r.type==="lost" && r.item.toLowerCase()===item.toLowerCase() && r.loc.toLowerCase()===loc.toLowerCase());
+      if(lost){
+        showToast(`From Quaid-E-Millath College: ${lost.reporter}, your ${item} has been found at ${loc}. Collect it at Computer Science Dept. 📱 WhatsApp/message sent!`);
+      }
+    }
+  }
+
+  function claimItem(id){
+    let reports = JSON.parse(localStorage.getItem(REPORTS_KEY)||"[]");
+    let idx = reports.findIndex(r=>r.id===id);
+    if(idx>-1){
+      reports[idx].status = "claimed";
+      localStorage.setItem(REPORTS_KEY, JSON.stringify(reports));
+      renderReports();
+      showToast("🎉 Item claimed and verified!");
+    }
+  }
+
+function renderReports(){
+  let reports = JSON.parse(localStorage.getItem(REPORTS_KEY)||"[]");
+  const grid = document.getElementById("reportGrid");
+  grid.innerHTML = "";
+  // Filters
+  const search = document.getElementById("search").value.toLowerCase();
+  const typeFilter = document.getElementById("typeFilter").value;
+  const sortFilter = document.getElementById("sortFilter").value;
+  let filtered = reports.filter(r=>{
+    let match = r.item.toLowerCase().includes(search) ||
+                r.desc.toLowerCase().includes(search) ||
+                r.loc.toLowerCase().includes(search) ||
+                r.reporter.toLowerCase().includes(search);
+    let typeMatch = (typeFilter==="all")||(r.status===typeFilter);
+    return match && typeMatch;
+  });
+  if(sortFilter==="newest") filtered = filtered.reverse();
+  filtered.forEach(r=>{
+    const div = document.createElement("div");
+    div.className = "card";
+    div.innerHTML = `
+      <span class="id-tag">🆔 ${r.id}</span>
+      <span class="status-badge ${r.status}">${r.status==="lost"?"❌ Lost":r.status==="found"?"✅ Found":"🏅 Claimed"}</span>
+      ${r.img?`<img src="${r.img}">`:""}
+      <div class="report-info">
+        <strong>${r.item}</strong> <br>
+        📍 <b>${r.loc}</b><br>
+        📝 ${r.desc}<br>
+        👤 ${r.reporter} (Verified ✅) <br>📞 ${r.rphone}<br>
+        📅 ${new Date().toISOString().slice(0,10)}
+      </div>
+      <div class="actions">
+        ${r.status==="found" && r.status!=="claimed"
+          ? `<button class="btn claimed" onclick="claimItem('${r.id}')">Claim by Owner 🏅</button>`
+          : ""}
+      </div>
+      <div class="footer-btns">
+        <button class="btn founded" onclick="showToast('🎉 Item has been founded!')">🎉 Founded</button>
+        <button class="btn notfound" onclick="showToast('😢 Item not found yet!')">😢 Not Found</button>
+      </div>
+    `;
+    grid.appendChild(div);
+  });
+}  
+
+  // Firebase snippet for future multiuser support (commented)
+  /*
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "firebase/app";
+  import { getAnalytics } from "firebase/analytics";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyC92w1-3dlb_UBJ_c5hS3sZ4gAYyMty8Vw",
+    authDomain: "lostfound-26c24.firebaseapp.com",
+    projectId: "lostfound-26c24",
+    storageBucket: "lostfound-26c24.firebasestorage.app",
+    messagingSenderId: "820289732702",
+    appId: "1:820289732702:web:2e34e7c6c2703a42c4b4cf",
+    measurementId: "G-6REH3G9KD6"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+  */
+</script>
+</body>
+</html>
